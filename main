@@ -1,621 +1,1002 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Трекер Прибыли</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: rgba(20, 20, 40, 0.9);
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            border: 1px solid rgba(0, 255, 255, 0.1);
-        }
-        
-        h1 {
-            background: linear-gradient(90deg, #00f5ff, #0066ff, #ff00ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 30px;
-            text-align: center;
-            font-size: 36px;
-        }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Crypto Tracker — PRO (Final)</title>
 
-        h2, h3 {
-            color: #00f5ff;
-        }
-        
-        .goal-section {
-            background: linear-gradient(135deg, rgba(0, 102, 255, 0.1), rgba(0, 245, 255, 0.1));
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            border: 1px solid rgba(0, 245, 255, 0.2);
-        }
-        
-        .input-group {
-            margin-bottom: 15px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-            color: #00f5ff;
-        }
-        
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid rgba(0, 245, 255, 0.3);
-            border-radius: 8px;
-            font-size: 16px;
-            background: rgba(0, 0, 0, 0.5);
-            color: #fff;
-        }
-        
-        input:focus {
-            outline: none;
-            border-color: #00f5ff;
-            box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
-        }
-        
-        button {
-            background: linear-gradient(135deg, #0066ff, #00f5ff);
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 10px;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-        
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(0, 245, 255, 0.4);
-        }
-        
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-        
-        .stat-card {
-            background: linear-gradient(135deg, rgba(0, 102, 255, 0.2), rgba(255, 0, 255, 0.2));
-            color: white;
-            padding: 20px;
-            border-radius: 15px;
-            text-align: center;
-            border: 1px solid rgba(0, 245, 255, 0.3);
-            transition: all 0.3s;
-        }
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0, 245, 255, 0.3);
-        }
-        
-        .stat-value {
-            font-size: 28px;
-            font-weight: bold;
-            margin-top: 10px;
-            color: #00f5ff;
-        }
-        
-        .stat-label {
-            font-size: 14px;
-            opacity: 0.8;
-        }
-        
-        .trade-form {
-            background: linear-gradient(135deg, rgba(0, 102, 255, 0.1), rgba(0, 245, 255, 0.1));
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-            border: 1px solid rgba(0, 245, 255, 0.2);
-        }
-        
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr auto;
-            gap: 10px;
-            align-items: end;
-        }
-        
-        .trades-list {
-            margin-top: 30px;
-        }
-        
-        .trade-item {
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(0, 245, 255, 0.2);
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: all 0.3s;
-        }
+<style>
+:root{
+  --bg:#0b0d10;
+  --card:#0f1519;
+  --muted:rgba(255,255,255,0.6);
+  --accent:#00f5ff;
+  --accent-2:#4ade80;
+  --danger:#ff6b84;
+  --glass: rgba(255,255,255,0.03);
+  --glass-2: rgba(255,255,255,0.02);
+  --glass-border: rgba(255,255,255,0.04);
+  --radius:16px;
+  --glass-padding:18px;
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+}
 
-        .trade-item:hover {
-            border-color: #00f5ff;
-            box-shadow: 0 0 15px rgba(0, 245, 255, 0.2);
-        }
-        
-        .trade-profit {
-            color: #00ff88;
-            font-weight: bold;
-            font-size: 18px;
-        }
-        
-        .trade-loss {
-            color: #ff0066;
-            font-weight: bold;
-            font-size: 18px;
-        }
+body.classic-theme {
+  --bg:#0e1220;
+  --card:#0b1220;
+  --accent:#00b0ff;
+  --accent-2:#00ff88;
+  --glass: rgba(255,255,255,0.01);
+}
 
-        .trade-info {
-            color: #fff;
-        }
-        
-        .delete-btn {
-            background: linear-gradient(135deg, #ff0066, #ff3388);
-            padding: 8px 15px;
-            font-size: 14px;
-        }
-        
-        .delete-btn:hover {
-            background: linear-gradient(135deg, #cc0055, #ff0066);
-        }
-        
-        .progress-bar {
-            width: 100%;
-            height: 35px;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 20px;
-            overflow: hidden;
-            margin-top: 10px;
-            border: 1px solid rgba(0, 245, 255, 0.3);
-        }
-        
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #00ff88, #00f5ff);
-            transition: width 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-        }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  min-height:100%;
+  background: 
+    radial-gradient(circle at 20% 10%, rgba(0,245,255,0.04), transparent 70%),
+    linear-gradient(180deg, #07090c 0%, var(--bg) 100%);
+  background-attachment: fixed; /* ← фиксируем, чтобы не прыгал */
+  color:#e6eef6;
+  padding:20px;
+}
 
-        .calc-section {
-            background: linear-gradient(135deg, rgba(255, 0, 255, 0.1), rgba(0, 102, 255, 0.1));
-            border: 2px solid rgba(255, 0, 255, 0.3);
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-        }
+/* App container */
+.app {
+  max-width:1200px;
+  margin:0 auto;
+  background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  border-radius:16px;
+  padding:16px;
+  border: 1px solid rgba(255,255,255,0.03);
+  box-shadow: 0 10px 40px rgba(2,6,23,0.6);
+}
 
-        .calc-result {
-            margin-top: 20px;
-            padding: 20px;
-            background: rgba(0, 0, 0, 0.4);
-            border-radius: 15px;
-            border: 1px solid rgba(0, 245, 255, 0.3);
-        }
+/* Header */
+header.app-header{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+}
+.brand{display:flex; gap:12px; align-items:center;}
+.logo{
+  width:48px;height:48px;border-radius:10px;
+  background: linear-gradient(135deg, var(--accent), #6b00ff);
+  display:flex;align-items:center;justify-content:center;color:#051017;font-weight:800;font-size:18px;
+}
+.title h1{margin:0;font-size:16px}
+.title p{margin:0;color:var(--muted);font-size:12px}
 
-        .calc-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
+.header-actions{display:flex; gap:8px; align-items:center;}
+.btn {
+  background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  color:var(--accent);
+  border:1px solid var(--glass-border);
+  padding:8px 12px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+  transition:all .16s ease;
+  display:inline-flex;
+  gap:8px;
+  align-items:center;
+}
+.btn:hover{transform:translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.35);}
 
-        .calc-stat {
-            background: linear-gradient(135deg, rgba(0, 102, 255, 0.3), rgba(255, 0, 255, 0.3));
-            padding: 15px;
-            border-radius: 10px;
-            text-align: center;
-            border: 1px solid rgba(0, 245, 255, 0.2);
-        }
+/* Layout */
+.layout{display:grid; grid-template-columns: 1fr 360px; gap:14px;}
 
-        .calc-stat-label {
-            font-size: 14px;
-            color: #aaa;
-            margin-bottom: 5px;
-        }
+/* Main panel */
+.main{ background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent); padding:14px; border-radius:12px; border:1px solid var(--glass-border); }
 
-        .calc-stat-value {
-            font-size: 24px;
-            font-weight: bold;
-            color: #00f5ff;
-        }
+/* Tabs */
+.tabs{ display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.tab{
+  padding:8px 12px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer;border:1px solid transparent;background:transparent;
+}
+.tab.active{ color:#001219; background:linear-gradient(90deg, var(--accent-2), var(--accent)); box-shadow: 0 8px 24px rgba(0,245,255,0.06); }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            color: #fff;
-        }
+/* Cards */
+.cards{ display:grid; grid-template-columns: repeat(4,1fr); gap:10px; margin-bottom:12px; }
+.card{ padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border:1px solid var(--glass-border); min-height:64px; display:flex;flex-direction:column; justify-content:space-between;}
+.label{font-size:12px;color:var(--muted)}
+.value{font-size:18px;font-weight:800;color:#fff}
 
-        thead {
-            background: rgba(0, 102, 255, 0.3);
-        }
+/* Charts */
+.charts{ display:grid; gap:10px; }
+.chart-card{ padding:10px;border-radius:10px;border:1px solid var(--glass-border); background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); min-height:110px; }
 
-        th {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 2px solid rgba(0, 245, 255, 0.3);
-            color: #00f5ff;
-        }
+/* Side */
+.side{ display:flex; flex-direction:column; gap:12px; }
+.panel{ padding:14px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border:1px solid var(--glass-border); }
 
-        td {
-            padding: 10px;
-            border-bottom: 1px solid rgba(0, 245, 255, 0.1);
-        }
+/* Forms & lists */
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input[type="text"], input[type="number"], input[type="date"], select{ width:100%; padding:8px 10px; background:var(--glass); border:1px solid rgba(255,255,255,0.03); border-radius:8px; color:#e6eef6; }
+.form-row{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.form-row-1{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
 
-        tr:hover {
-            background: rgba(0, 245, 255, 0.05);
-        }
+/* trade list */
+.trade-list{ display:flex; flex-direction:column; gap:8px; max-height:320px; overflow:auto; padding-right:6px; }
+.trade-row{ display:flex; align-items:center; justify-content:space-between; padding:8px; border-radius:8px; background:var(--glass-2); border:1px solid rgba(255,255,255,0.02); }
+.trade-date{font-size:13px;color:var(--muted)}
+.trade-entry{font-weight:700}
+.trade-profit{font-weight:700;color:var(--accent-2)}
+.trade-loss{font-weight:700;color:var(--danger)}
+.small{font-size:12px;color:var(--muted)}
 
-        .table-container {
-            max-height: 400px;
-            overflow-y: auto;
-            border: 1px solid rgba(0, 245, 255, 0.2);
-            border-radius: 10px;
-        }
+/* progress circle */
+.progress-circle{ width:110px; height:110px; display:flex; align-items:center; justify-content:center; position:relative; margin:0 auto; }
+.progress-center{ position:absolute; text-align:center; }
+.progress-center .big{ font-size:16px;font-weight:800 }
+.progress-center .sub{ font-size:12px;color:var(--muted) }
 
-        .table-container::-webkit-scrollbar {
-            width: 8px;
-        }
+/* last trades table */
+.last-trades{ margin-top:10px; border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,0.03); }
+.last-trades table{ width:100%; border-collapse:collapse; color:#e6eef6; }
+.last-trades td, .last-trades th{ padding:8px; border-bottom:1px solid rgba(255,255,255,0.03); font-size:13px; }
+.last-trades tbody tr:hover{ background:rgba(255,255,255,0.02) }
 
-        .table-container::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 10px;
-        }
-
-        .table-container::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #0066ff, #00f5ff);
-            border-radius: 10px;
-        }
-
-        .goal-info {
-            background: rgba(0, 102, 255, 0.1);
-            padding: 20px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            border: 1px solid rgba(0, 245, 255, 0.2);
-            color: #fff;
-        }
-
-        .calc-button {
-            background: linear-gradient(135deg, #ff00ff, #ff0066);
-        }
-
-        .calc-button:hover {
-            box-shadow: 0 5px 20px rgba(255, 0, 255, 0.4);
-        }
-
-        @media (max-width: 768px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            
-            .stats {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+/* responsive */
+@media (max-width:980px){
+  .layout{ grid-template-columns: 1fr; }
+  .cards{ grid-template-columns: repeat(2,1fr); }
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1>💎 КРИПТО ТРЕКЕР ПРИБЫЛИ</h1>
-        
-        <div class="goal-section">
-            <h2 style="margin-bottom: 20px;">🎯 Установить цель</h2>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-                <div class="input-group">
-                    <label>Начальный депозит ($):</label>
-                    <input type="number" id="initialDeposit" placeholder="100" value="100">
-                </div>
-                <div class="input-group">
-                    <label>Целевая прибыль (%):</label>
-                    <input type="number" id="targetProfit" placeholder="150" value="150">
-                </div>
-                <div class="input-group">
-                    <label>Дней до цели:</label>
-                    <input type="number" id="targetDays" placeholder="30" value="30">
-                </div>
-            </div>
-            <button onclick="setGoal()">Установить цель</button>
+  <div class="app" role="application" aria-label="Crypto tracker pro final">
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo">CV</div>
+        <div class="title">
+          <h1>Crypto Tracker — PRO</h1>
+          <p>Тёмный трейдерский дашборд</p>
         </div>
-        
-        <div class="stats">
-            <div class="stat-card">
-                <div class="stat-label">Текущий баланс</div>
-                <div class="stat-value" id="currentBalance">$100</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Общая прибыль</div>
-                <div class="stat-value" id="totalProfit">$0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Прибыль %</div>
-                <div class="stat-value" id="profitPercent">0%</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Всего сделок</div>
-                <div class="stat-value" id="totalTrades">0</div>
-            </div>
-        </div>
-        
-        <div class="goal-info">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
-                <span><strong>Цель:</strong> <span id="goalAmount" style="color: #00f5ff;">$250</span></span>
-                <span><strong>Осталось дней:</strong> <span id="daysLeft" style="color: #00ff88;">30</span></span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressBar" style="width: 0%">0%</div>
-            </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="exportBtn">📥 Экспорт</button>
+        <button class="btn" id="importBtn">📤 Импорт</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+        <button class="btn" id="resetBtn" title="Сброс всех данных">🗑️ Сброс</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="main">
+        <div class="tabs" role="tablist">
+          <div class="tab active" data-tab="dashboard">Dashboard</div>
+          <div class="tab" data-tab="trades">Сделки</div>
+          <div class="tab" data-tab="compound">Калькулятор</div>
+          <div class="tab" data-tab="settings">Настройки</div>
+          <div class="tab" data-tab="notes">Заметки</div>
         </div>
 
-        <div class="calc-section">
-            <h3 style="margin-bottom: 15px; color: #ff00ff;">📊 Калькулятор сложного процента</h3>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-                <div class="input-group">
-                    <label>Начальная сумма ($):</label>
-                    <input type="number" id="calcInitial" value="100">
-                </div>
-                <div class="input-group">
-                    <label>Процент в день (%):</label>
-                    <input type="number" id="calcPercent" value="5" step="0.1">
-                </div>
-                <div class="input-group">
-                    <label>Количество дней:</label>
-                    <input type="number" id="calcDays" value="30">
-                </div>
+        <!-- DASHBOARD -->
+        <section id="tab-dashboard" class="tab-panel">
+          <div class="cards" aria-hidden="false">
+            <div class="card">
+              <div class="label">Текущий баланс</div>
+              <div class="value" id="currentBalance">$0.00</div>
+              <div class="small">Начальный депозит: <span id="startDepositSmall">$0</span></div>
             </div>
-            <button class="calc-button" onclick="calculateCompound()">Рассчитать</button>
-            
-            <div id="calcResult" style="display: none;" class="calc-result">
-                <div class="calc-stats">
-                    <div class="calc-stat">
-                        <div class="calc-stat-label">Конечная сумма</div>
-                        <div class="calc-stat-value" id="finalAmount">$0</div>
-                    </div>
-                    <div class="calc-stat">
-                        <div class="calc-stat-label">Чистая прибыль</div>
-                        <div class="calc-stat-value" id="netProfit">$0</div>
-                    </div>
-                    <div class="calc-stat">
-                        <div class="calc-stat-label">Рост в разах</div>
-                        <div class="calc-stat-value" id="multiplier">0x</div>
-                    </div>
-                </div>
-                
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>День</th>
-                                <th style="text-align: right;">Баланс</th>
-                                <th style="text-align: right;">Прибыль</th>
-                                <th style="text-align: right;">Новый баланс</th>
-                            </tr>
-                        </thead>
-                        <tbody id="calcTable"></tbody>
-                    </table>
-                </div>
+            <div class="card">
+              <div class="label">Общая прибыль</div>
+              <div class="value" id="totalProfit">$0.00</div>
+              <div class="small">Сделки: <span id="totalTrades">0</span></div>
             </div>
-        </div>
-        
-        <div class="trade-form">
-            <h3 style="margin-bottom: 15px;">➕ Добавить сделку</h3>
-            <div class="form-row">
-                <div class="input-group">
-                    <label>Дата:</label>
-                    <input type="date" id="tradeDate">
-                </div>
-                <div class="input-group">
-                    <label>Сумма входа ($):</label>
-                    <input type="number" id="tradeEntry" placeholder="10">
-                </div>
-                <div class="input-group">
-                    <label>Прибыль/Убыток ($):</label>
-                    <input type="number" id="tradeProfit" placeholder="0.5" step="0.01">
-                </div>
-                <button onclick="addTrade()">Добавить</button>
+            <div class="card">
+              <div class="label">Прибыль %</div>
+              <div class="value" id="profitPercent">0%</div>
+              <div class="small">До цели: <span id="toGoalPercent">0%</span></div>
             </div>
+            <div class="card">
+              <div class="label">Осталось дней</div>
+              <div class="value" id="daysLeft">0</div>
+              <div class="small">Цель: <span id="goalAmountSmall">$0</span></div>
+            </div>
+          </div>
+
+          <div class="charts">
+            <div class="chart-card" style="display:flex; gap:12px; align-items:center;">
+              <div style="flex:1; min-height:160px;">
+                <canvas id="balanceChart" height="160"></canvas>
+              </div>
+              <div style="width:120px">
+                <div class="progress-circle" aria-hidden="true">
+                  <svg width="110" height="110" viewBox="0 0 120 120">
+                    <defs>
+                      <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#4ade80"/>
+                        <stop offset="100%" stop-color="#00f5ff"/>
+                      </linearGradient>
+                    </defs>
+                    <circle cx="60" cy="60" r="48" stroke="rgba(255,255,255,0.06)" stroke-width="12" fill="none"/>
+                    <circle id="progressArc" cx="60" cy="60" r="48" stroke="url(#g1)" stroke-width="12" stroke-linecap="round" fill="none" stroke-dasharray="302" stroke-dashoffset="302"/>
+                  </svg>
+                  <div class="progress-center">
+                    <div class="big" id="progressPercent">0%</div>
+                    <div class="sub">до цели</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <canvas id="dailyProfitChart" height="80"></canvas>
+            </div>
+
+            <div class="chart-card last-trades" style="padding:0">
+              <table>
+                <thead>
+                  <tr><th>Дата</th><th style="text-align:right">Вход</th><th style="text-align:right">Профит</th></tr>
+                </thead>
+                <tbody id="lastTradesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRADES -->
+        <section id="tab-trades" class="tab-panel" style="display:none">
+          <div class="panel" style="margin-bottom:10px">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div style="font-weight:700">Добавить сделку</div>
+              <div class="small">Автобэкап в localStorage</div>
+            </div>
+
+            <div style="margin-top:12px">
+              <div class="form-row-1">
+                <div>
+                  <label>Дата</label>
+                  <input type="date" id="tradeDate" />
+                </div>
+                <div>
+                  <label>Сумма входа ($)</label>
+                  <input type="number" id="tradeEntry" placeholder="10" />
+                </div>
+                <div>
+                  <label>Прибыль/Убыток ($)</label>
+                  <input type="number" id="tradeProfit" placeholder="0.5" step="0.01"/>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:10px">
+                <button class="btn" id="addTradeBtn">➕ Добавить</button>
+                <button class="btn" id="bulkFillBtn">📅 Сегодня</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+              <div style="font-weight:700">История сделок</div>
+              <div class="small">Сортировка: новее → старее</div>
+            </div>
+            <div class="trade-list" id="tradeList"></div>
+          </div>
+        </section>
+
+        <!-- COMPOUND -->
+        <section id="tab-compound" class="tab-panel" style="display:none">
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-weight:700">Калькулятор сложного процента</div>
+                <div class="small">Реинвестирование</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <div class="form-row">
+                <div>
+                  <label>Начальная сумма ($)</label>
+                  <input type="number" id="calcInitial" value="100" />
+                </div>
+                <div>
+                  <label>% в день</label>
+                  <input type="number" id="calcPercent" value="5" step="0.1" />
+                </div>
+              </div>
+              <div class="form-row" style="margin-top:8px">
+                <div>
+                  <label>Дней</label>
+                  <input type="number" id="calcDays" value="30" />
+                </div>
+                <div style="align-self:end">
+                  <button class="btn" id="calcBtn">Рассчитать</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="calcResult" style="display:none; margin-top:12px">
+              <div style="display:flex; gap:10px; margin-bottom:8px">
+                <div style="flex:1"><div class="small">Конечная сумма</div><div style="font-weight:800" id="finalAmount">$0</div></div>
+                <div style="flex:1"><div class="small">Чистая прибыль</div><div style="font-weight:800" id="netProfit">$0</div></div>
+                <div style="flex:1"><div class="small">Мультипликатор</div><div style="font-weight:800" id="multiplier">0x</div></div>
+              </div>
+              <div style="max-height:220px; overflow:auto">
+                <table style="width:100%; border-collapse:collapse; color:#e6eef6">
+                  <thead><tr><th>День</th><th style="text-align:right">Баланс</th><th style="text-align:right">Прибыль</th><th style="text-align:right">Новый баланс</th></tr></thead>
+                  <tbody id="calcTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="tab-settings" class="tab-panel" style="display:none">
+          <div class="panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-weight:800">Настройки цели</div>
+                <div class="small">Установите параметры и тему</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <div class="form-row">
+                <div>
+                  <label>Начальный депозит ($)</label>
+                  <input type="number" id="initialDeposit" value="100"/>
+                </div>
+                <div>
+                  <label>Целевая прибыль (%)</label>
+                  <input type="number" id="targetProfit" value="150"/>
+                </div>
+              </div>
+
+              <div class="form-row" style="margin-top:8px">
+                <div>
+                  <label>Дней до цели</label>
+                  <input type="number" id="targetDays" value="30" />
+                </div>
+                <div>
+                  <label>Цель в %/день</label>
+                  <input type="number" id="dailyTargetPercent" value="5" />
+                </div>
+              </div>
+
+              <div style="margin-top:10px; display:flex; gap:8px; align-items:center">
+                <button class="btn" id="setGoalBtn">Сохранить цель</button>
+                <button class="btn" id="clearTradesBtn">Очистить сделки</button>
+                <label style="margin-left:6px; display:flex; align-items:center; gap:6px;">
+                  <input type="checkbox" id="toggleClassic"> <span class="small">Использовать старый дизайн</span>
+                </label>
+              </div>
+
+              <div class="muted-note" style="margin-top:8px">Данные сохраняются в localStorage. Экспортируйте перед сбросом.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- notes -->
+        <section id="tab-notes" class="tab-panel" style="display:none">
+          <div class="wrapper">
+          <div class="block">
+            <h1 class="title">🎯 Торговый Сетап — Быстрая Шпаргалка</h1>
+          </div>
+
+          <div class="block">
+            <h2 class="title">⚡ Золотые правила</h2>
+            <ul>
+              <li>Торгую только то, что вижу</li>
+              <li>Сначала риск, потом всё остальное</li>
+              <li>Без стопа — нет сделки</li>
+              <li>Соотношение минимум 3:1</li>
+              <li>3 убыточных — стоп торговля</li>
+            </ul>
+          </div>
+
+          <div class="block">
+            <h2 class="title">📊 Подготовка к сделке</h2>
+            <h3>D1</h3>
+            <ul>
+              <li>3–5 сильных уровней</li>
+              <li>Глобальный тренд</li>
+              <li>ATR 5 дней</li>
+            </ul>
+            <h3>H1</h3>
+            <ul>
+              <li>Подтвердить уровни</li>
+              <li>Локальный тренд</li>
+            </ul>
+            <h3>M5/M15</h3>
+            <ul>
+              <li>Ищем точку входа</li>
+              <li>Выставляем отложку и стоп</li>
+            </ul>
+          </div>
+
+          <div class="block">
+            <h2 class="title">🎖️ Сильные уровни</h2>
+            <table>
+              <tr><td>1</td><td>Излом тренда</td><td>Резкий разворот</td><td>⭐⭐⭐⭐⭐</td></tr>
+              <tr><td>2</td><td>Зеркальный</td><td>П→С</td><td>⭐⭐⭐⭐⭐</td></tr>
+              <tr><td>3</td><td>Лимитный игрок</td><td>3+ ударов</td><td>⭐⭐⭐⭐</td></tr>
+              <tr><td>4</td><td>Паранормальный бар</td><td>2 ATR</td><td>⭐⭐⭐⭐</td></tr>
+            </table>
+          </div>
+
+          <div class="block">
+            <h2 class="title">🔥 Энергия</h2>
+            <ul>
+              <li>Узкая консолидация → быстрое движение</li>
+              <li>Широкая → медленное, но сильное</li>
+              <li>Поджатие → пробой</li>
+              <li>Большие бары у уровня → отбой</li>
+            </ul>
+          </div>
+
+          <div class="block">
+            <h2 class="title">🎯 Стратегии</h2>
+            <h3>Отбой</h3>
+            <ul>
+              <li>БСУ и БПУ копейка в копейку</li>
+              <li>Подход большими барами</li>
+            </ul>
+            <h3>Пробой</h3>
+            <ul>
+              <li>Маленькие бары у уровня</li>
+              <li>Поджатие</li>
+            </ul>
+            <h3>Ложный пробой</h3>
+            <ul>
+              <li>Пробили → нет импульса → вернулись</li>
+            </ul>
+          </div>
+
+          <div class="block">
+            <h2 class="title">💰 Риск менеджмент</h2>
+            <ul>
+              <li>Стоп = 0.2%</li>
+              <li>Тейк = минимум ×3 стопа</li>
+              <li>Дневной риск = 1%</li>
+            </ul>
+          </div>
+
+          <div class="block">
+            <h2 class="title">🚫 Когда не торговать</h2>
+            <ul>
+              <li>1 час после открытия</li>
+              <li>Перед новостями</li>
+              <li>Плохое состояние</li>
+            </ul>
+          </div>
+
+          <div class="block">
+            <h2 class="title">📌 Быстрая проверка</h2>
+            <ul>
+              <li>Уровень сильный?</li>
+              <li>Энергия есть?</li>
+              <li>Стоп понятный?</li>
+              <li>Запас хода есть?</li>
+            </ul>
+          </div>
+
+          <div class="block">
+            <h2 class="title">🎓 Мантры трейдера</h2>
+            <i>Торгую то, что вижу</i><br>
+            <i>3 убытка = стоп</i><br>
+            <i>Лучший трейдер — исполнитель</i>
+          </div>
+
+          <div class="block">
+            <h2 class="title">📊 ATR вероятности</h2>
+            <table>
+              <tr><th>ATR</th><th>Вероятность продолжения</th></tr>
+              <tr><td>1 ATR</td><td>15%</td></tr>
+              <tr><td>2 ATR</td><td>4%</td></tr>
+              <tr><td>3 ATR</td><td>1%</td></tr>
+            </table>
+          </div>
+        </section>
+
+      </main>
+
+      <aside class="side">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <div style="font-weight:700">Быстрая статистика</div>
+            <div class="small">snapshot</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; justify-content:space-between">
+            <div>
+              <div class="small">Средний %/день</div>
+              <div style="font-weight:800; font-size:18px" id="avgDaily">0%</div>
+            </div>
+            <div style="text-align:right">
+              <div class="small">Макс профит</div>
+              <div id="maxProfit" style="font-weight:800">0</div>
+            </div>
+          </div>
         </div>
-        
-        <div class="trades-list">
-            <h3 style="margin-bottom: 15px;">📈 История сделок</h3>
-            <div id="tradesList"></div>
+
+        <div class="panel">
+          <div style="font-weight:700">Цель</div>
+          <div style="margin-top:8px">
+            <div class="small">До достижения:</div>
+            <div style="font-size:18px;font-weight:800" id="remainingToGoal">$0</div>
+          </div>
         </div>
+
+        <div class="panel">
+          <div style="font-weight:700;margin-bottom:8px">Статистика по дням</div>
+          <div id="dailyStatsShort" style="display:grid; gap:6px"></div>
+        </div>
+      </aside>
     </div>
+  </div>
 
-    <script>
-        // Данные
-        let data = {
-            initialDeposit: 100,
-            targetProfit: 150,
-            targetDays: 30,
-            startDate: new Date().toISOString().split('T')[0],
-            trades: []
-        };
+<script>
+/* ============================
+   Полный JS — рабочая версия
+   ============================ */
 
-        // Загрузка данных при старте
-        window.onload = function() {
-            const saved = localStorage.getItem('cryptoTracker');
-            if (saved) {
-                data = JSON.parse(saved);
-            }
-            
-            document.getElementById('initialDeposit').value = data.initialDeposit;
-            document.getElementById('targetProfit').value = data.targetProfit;
-            document.getElementById('targetDays').value = data.targetDays;
-            document.getElementById('tradeDate').value = new Date().toISOString().split('T')[0];
-            
-            updateUI();
-        };
+/* Storage key and initial state */
+const STORAGE_KEY = "cryptoTracker_pro_final_v1";
+const BACKUP_KEY = STORAGE_KEY + "_backup";
 
-        // Сохранение данных
-        function saveData() {
-            localStorage.setItem('cryptoTracker', JSON.stringify(data));
-        }
+let data = {
+  initialDeposit: 100,
+  targetProfit: 150,
+  targetDays: 30,
+  startDate: new Date().toISOString().split("T")[0],
+  dailyTargetPercent: 5,
+  trades: [],
+  theme: "pro"
+};
 
-        // Установка цели
-        function setGoal() {
-            data.initialDeposit = parseFloat(document.getElementById('initialDeposit').value) || 100;
-            data.targetProfit = parseFloat(document.getElementById('targetProfit').value) || 150;
-            data.targetDays = parseInt(document.getElementById('targetDays').value) || 30;
-            data.startDate = new Date().toISOString().split('T')[0];
-            
-            saveData();
-            updateUI();
-            alert('Цель установлена!');
-        }
+/* Helper utilities */
+const $ = id => document.getElementById(id);
+const fmt = v => "$" + Number(v).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+const toNum = v => Number(v) || 0;
+const daysBetween = (a,b) => Math.floor((new Date(b)-new Date(a))/(1000*60*60*24));
 
-        // Добавление сделки
-        function addTrade() {
-            const date = document.getElementById('tradeDate').value;
-            const entry = parseFloat(document.getElementById('tradeEntry').value);
-            const profit = parseFloat(document.getElementById('tradeProfit').value);
-            
-            if (!date || !entry || profit === null || isNaN(profit)) {
-                alert('Заполните все поля!');
-                return;
-            }
-            
-            data.trades.push({
-                id: Date.now(),
-                date: date,
-                entry: entry,
-                profit: profit
-            });
-            
-            document.getElementById('tradeEntry').value = '';
-            document.getElementById('tradeProfit').value = '';
-            
-            saveData();
-            updateUI();
-        }
+/* Load / Save with normalization and backup */
+function loadData(){
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if(saved){
+    try {
+      const parsed = JSON.parse(saved);
+      // normalize trades and ensure ids
+      parsed.trades = (parsed.trades || []).map((t,i)=>({
+        id: t.id || ("t_" + Date.now() + "_" + i),
+        date: t.date || new Date().toISOString().split("T")[0],
+        entry: toNum(t.entry),
+        profit: toNum(t.profit)
+      }));
+      data = { ...data, ...parsed };
+    } catch(err){
+      console.warn("Ошибка при загрузке данных:", err);
+    }
+  }
+  // if backup exists - keep it but do not auto-restore
+}
+function saveData(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  autoBackup();
+}
+function autoBackup(){
+  const backup = { ...data, lastBackup: new Date().toISOString() };
+  localStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
+}
 
-        // Удаление сделки
-        function deleteTrade(id) {
-            if (confirm('Удалить эту сделку?')) {
-                data.trades = data.trades.filter(t => t.id !== id);
-                saveData();
-                updateUI();
-            }
-        }
+/* UI refs */
+const tabs = document.querySelectorAll(".tab");
+const panels = document.querySelectorAll(".tab-panel");
+const balanceChartEl = $("balanceChart");
+const dailyProfitChartEl = $("dailyProfitChart");
 
-        // Калькулятор сложного процента
-        function calculateCompound() {
-            const initial = parseFloat(document.getElementById('calcInitial').value) || 100;
-            const percent = parseFloat(document.getElementById('calcPercent').value) || 5;
-            const days = parseInt(document.getElementById('calcDays').value) || 30;
-            
-            let balance = initial;
-            let tableHTML = '';
-            
-            for (let day = 1; day <= days; day++) {
-                const dailyProfit = balance * (percent / 100);
-                const newBalance = balance + dailyProfit;
-                
-                tableHTML += `
-                    <tr>
-                        <td>${day}</td>
-                        <td style="text-align: right;">$${balance.toFixed(2)}</td>
-                        <td style="text-align: right; color: #00ff88;">+$${dailyProfit.toFixed(2)}</td>
-                        <td style="text-align: right; font-weight: bold; color: #00f5ff;">$${newBalance.toFixed(2)}</td>
-                    </tr>
-                `;
-                
-                balance = newBalance;
-            }
-            
-            const finalAmount = balance;
-            const netProfit = finalAmount - initial;
-            const multiplier = (finalAmount / initial).toFixed(2);
-            
-            document.getElementById('finalAmount').textContent = '$' + finalAmount.toFixed(2);
-            document.getElementById('netProfit').textContent = '+$' + netProfit.toFixed(2);
-            document.getElementById('multiplier').textContent = multiplier + 'x';
-            document.getElementById('calcTable').innerHTML = tableHTML;
-            document.getElementById('calcResult').style.display = 'block';
-        }
+let balanceChart = null;
+let dailyProfitChart = null;
 
-        // Обновление интерфейса
-        function updateUI() {
-            const totalProfit = data.trades.reduce((sum, t) => sum + t.profit, 0);
-            const currentBalance = data.initialDeposit + totalProfit;
-            const profitPercent = ((totalProfit / data.initialDeposit) * 100).toFixed(2);
-            const goalAmount = data.initialDeposit * (1 + data.targetProfit / 100);
-            const progress = Math.min((currentBalance / goalAmount) * 100, 100).toFixed(1);
-            
-            const startDate = new Date(data.startDate);
-            const today = new Date();
-            const daysPassed = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
-            const daysLeft = Math.max(data.targetDays - daysPassed, 0);
-            
-            document.getElementById('currentBalance').textContent = '$' + currentBalance.toFixed(2);
-            document.getElementById('totalProfit').textContent = '$' + totalProfit.toFixed(2);
-            document.getElementById('profitPercent').textContent = profitPercent + '%';
-            document.getElementById('totalTrades').textContent = data.trades.length;
-            document.getElementById('goalAmount').textContent = '$' + goalAmount.toFixed(2);
-            document.getElementById('daysLeft').textContent = daysLeft;
-            
-            const progressBar = document.getElementById('progressBar');
-            progressBar.style.width = progress + '%';
-            progressBar.textContent = progress + '%';
-            
-            // Список сделок
-            const tradesList = document.getElementById('tradesList');
-            if (data.trades.length === 0) {
-                tradesList.innerHTML = '<p style="text-align: center; color: #888;">Пока нет сделок</p>';
-            } else {
-                tradesList.innerHTML = data.trades
-                    .sort((a, b) => new Date(b.date) - new Date(a.date))
-                    .map(trade => {
-                        const profitClass = trade.profit >= 0 ? 'trade-profit' : 'trade-loss';
-                        const profitSign = trade.profit >= 0 ? '+' : '';
-                        return `
-                            <div class="trade-item">
-                                <div class="trade-info">
-                                    <strong style="color: #00f5ff;">${trade.date}</strong><br>
-                                    Вход: $${trade.entry.toFixed(2)}
-                                </div>
-                                <div class="${profitClass}">${profitSign}$${trade.profit.toFixed(2)}</div>
-                                <button class="delete-btn" onclick="deleteTrade(${trade.id})">Удалить</button>
-                            </div>
-                        `;
-                    }).join('');
-            }
-        }
-    </script>
+/* DOM elements */
+const currentBalanceEl = $("currentBalance");
+const totalProfitEl = $("totalProfit");
+const profitPercentEl = $("profitPercent");
+const totalTradesEl = $("totalTrades");
+const startDepositSmall = $("startDepositSmall");
+const goalAmountSmall = $("goalAmountSmall");
+const daysLeftEl = $("daysLeft");
+const progressPercentEl = $("progressPercent");
+const progressArc = $("progressArc");
+const lastTradesBody = $("lastTradesBody");
+
+const tradeDateIn = $("tradeDate");
+const tradeEntryIn = $("tradeEntry");
+const tradeProfitIn = $("tradeProfit");
+const addTradeBtn = $("addTradeBtn");
+const bulkFillBtn = $("bulkFillBtn");
+const tradeList = $("tradeList");
+
+const calcInitial = $("calcInitial");
+const calcPercent = $("calcPercent");
+const calcDays = $("calcDays");
+const calcBtn = $("calcBtn");
+const calcResult = $("calcResult");
+const calcTable = $("calcTable");
+const finalAmountEl = $("finalAmount");
+const netProfitEl = $("netProfit");
+const multiplierEl = $("multiplier");
+
+const initialDepositInput = $("initialDeposit");
+const targetProfitInput = $("targetProfit");
+const targetDaysInput = $("targetDays");
+const dailyTargetPercentInput = $("dailyTargetPercent");
+const setGoalBtn = $("setGoalBtn");
+const clearTradesBtn = $("clearTradesBtn");
+const toggleClassic = $("toggleClassic");
+
+const exportBtn = $("exportBtn");
+const importBtn = $("importBtn");
+const importFile = $("importFile");
+const resetBtn = $("resetBtn");
+
+const avgDailyEl = $("avgDaily");
+const maxProfitEl = $("maxProfit");
+const remainingToGoalEl = $("remainingToGoal");
+const dailyStatsShort = $("dailyStatsShort");
+
+/* Tabs behaviour */
+tabs.forEach(t=>{
+  t.addEventListener("click", ()=>{
+    tabs.forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    const name = t.dataset.tab;
+    panels.forEach(p=> p.style.display = (p.id === "tab-" + name) ? "" : "none");
+    // resize charts after tab switch
+    setTimeout(()=>{ if(balanceChart) balanceChart.resize(); if(dailyProfitChart) dailyProfitChart.resize(); }, 260);
+  });
+});
+
+/* Compute summary */
+function computeSummary(){
+  const totalProfit = data.trades.reduce((s,t)=> s + toNum(t.profit), 0);
+  const balance = toNum(data.initialDeposit) + totalProfit;
+  const percent = data.initialDeposit ? ((balance / data.initialDeposit - 1) * 100) : 0;
+  const goalAmount = data.initialDeposit * (1 + data.targetProfit/100);
+  const progress = goalAmount ? Math.min((balance / goalAmount) * 100, 100) : 0;
+  const daysPassed = daysBetween(data.startDate, new Date().toISOString().split("T")[0]);
+  const daysLeft = Math.max(data.targetDays - daysPassed, 0);
+  return { totalProfit, balance, percent, goalAmount, progress, daysLeft };
+}
+
+/* Render progress arc */
+function updateProgressArc(progress){
+  const circumference = 2 * Math.PI * 48;
+  const offset = circumference - (progress/100) * circumference;
+  if(progressArc) progressArc.style.strokeDashoffset = offset;
+  if(progressPercentEl) progressPercentEl.textContent = Math.round(progress) + "%";
+}
+
+/* Update charts */
+function updateCharts(){
+  // group trades by date
+  const profitByDate = {};
+  data.trades.forEach(t => {
+    profitByDate[t.date] = (profitByDate[t.date] || 0) + toNum(t.profit);
+  });
+
+  // timeline from startDate to last trade or today
+  const start = new Date(data.startDate);
+  let last = new Date(data.startDate);
+  if(data.trades.length){
+    const maxDate = data.trades.reduce((a,b) => new Date(a.date) > new Date(b.date) ? a : b).date;
+    last = new Date(maxDate);
+  } else {
+    last = new Date();
+  }
+
+  const timeline = [];
+  for(let d = new Date(start); d <= last; d.setDate(d.getDate()+1)){
+    timeline.push(new Date(d).toISOString().split("T")[0]);
+  }
+
+  let bal = data.initialDeposit;
+  const balanceSeries = [];
+  const profitSeries = [];
+
+  timeline.forEach(date => {
+    const dayProfit = profitByDate[date] || 0;
+    bal += dayProfit;
+    balanceSeries.push(bal);
+    profitSeries.push(dayProfit);
+  });
+
+  // balance chart
+  const ctx = balanceChartEl.getContext("2d");
+  if(balanceChart) balanceChart.destroy();
+  balanceChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: timeline,
+      datasets:[{
+        label:'Баланс',
+        data: balanceSeries,
+        borderColor: 'rgba(74,222,128,0.95)',
+        backgroundColor: function(context){
+          const g = context.chart.ctx.createLinearGradient(0,0,0,200);
+          g.addColorStop(0, 'rgba(74,222,128,0.12)');
+          g.addColorStop(1, 'rgba(0,245,255,0.02)');
+          return g;
+        },
+        fill:true, tension:0.25, pointRadius:0, borderWidth:2
+      }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{display:false}, y:{ ticks:{ color:'rgba(255,255,255,0.6)' }, grid:{ color:'rgba(255,255,255,0.03)' } } } }
+  });
+
+  // daily profit bar chart
+  const ctx2 = dailyProfitChartEl.getContext("2d");
+  if(dailyProfitChart) dailyProfitChart.destroy();
+  dailyProfitChart = new Chart(ctx2, {
+    type:'bar',
+    data:{
+      labels: timeline,
+      datasets:[{
+        label:'Прибыль за день',
+        data: profitSeries,
+        backgroundColor: profitSeries.map(v => v>=0 ? 'rgba(74,222,128,0.9)' : 'rgba(255,107,132,0.9)'),
+        borderRadius:4
+      }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{display:false}, y:{ ticks:{ color:'rgba(255,255,255,0.6)' }, grid:{ color:'rgba(255,255,255,0.03)' } } } }
+  });
+}
+
+/* Render trades list and last trades */
+function renderTrades(){
+  tradeList.innerHTML = "";
+  const sorted = [...data.trades].sort((a,b)=> new Date(b.date) - new Date(a.date));
+  if(sorted.length === 0){
+    tradeList.innerHTML = '<div style="color:var(--muted); padding:8px">Пока нет сделок</div>';
+  } else {
+    sorted.forEach(t=>{
+      const row = document.createElement("div");
+      row.className = "trade-row";
+      const profitClass = toNum(t.profit) >= 0 ? "trade-profit" : "trade-loss";
+      row.innerHTML = `
+        <div>
+          <div class="trade-date">${t.date}</div>
+          <div class="small">Вход: ${fmt(t.entry)}</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center">
+          <div class="${profitClass}" style="min-width:80px; text-align:right">${toNum(t.profit)>=0?'+':''}${toNum(t.profit).toFixed(2)}</div>
+          <button class="btn" style="padding:6px 8px" data-id="${t.id}">Удалить</button>
+        </div>
+      `;
+      // delete handler
+      row.querySelector("button").addEventListener("click", ()=>{
+        if(!confirm("Удалить сделку?")) return;
+        data.trades = data.trades.filter(x => x.id !== t.id);
+        saveData();
+        refreshAll();
+      });
+      tradeList.appendChild(row);
+    });
+  }
+
+  // last trades table
+  lastTradesBody.innerHTML = "";
+  const last5 = sorted.slice(0,5);
+  if(last5.length === 0){
+    lastTradesBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:10px">Нет сделок</td></tr>';
+  } else {
+    last5.forEach(t=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${t.date}</td><td style="text-align:right">${fmt(t.entry)}</td><td style="text-align:right">${toNum(t.profit)>=0?'+':''}${toNum(t.profit).toFixed(2)}</td>`;
+      lastTradesBody.appendChild(tr);
+    });
+  }
+}
+
+/* Daily short stats rendering */
+function renderDailyShort(){
+  dailyStatsShort.innerHTML = "";
+  const grouped = {};
+  data.trades.forEach(t => grouped[t.date] = (grouped[t.date] || 0) + toNum(t.profit));
+  const dates = Object.keys(grouped).sort((a,b)=> new Date(b) - new Date(a)).slice(0,6);
+  if(dates.length === 0){
+    dailyStatsShort.innerHTML = '<div class="small" style="color:var(--muted)">Добавьте сделки, чтобы увидеть статистику</div>';
+    return;
+  }
+  dates.forEach(d=>{
+    const v = grouped[d];
+    const el = document.createElement("div");
+    el.style.display = "flex"; el.style.justifyContent = "space-between";
+    el.innerHTML = `<div class="small">${d}</div><div style="font-weight:800">${v>=0?'+':''}${v.toFixed(2)}</div>`;
+    dailyStatsShort.appendChild(el);
+  });
+}
+
+/* Refresh whole UI */
+function refreshAll(){
+  const s = computeSummary();
+  currentBalanceEl.textContent = fmt(s.balance);
+  totalProfitEl.textContent = fmt(s.totalProfit);
+  profitPercentEl.textContent = s.percent.toFixed(2) + "%";
+  totalTradesEl.textContent = data.trades.length;
+  startDepositSmall.textContent = fmt(data.initialDeposit);
+  goalAmountSmall.textContent = fmt(s.goalAmount);
+  daysLeftEl.textContent = s.daysLeft;
+  remainingToGoalEl.textContent = fmt(Math.max(s.goalAmount - s.balance, 0));
+  updateProgressArc(s.progress);
+  updateCharts();
+  renderTrades();
+  renderDailyShort();
+
+  // average daily and max profit
+  const daysCount = Math.max(1, daysBetween(data.startDate, new Date().toISOString().split("T")[0]));
+  const avgDaily = data.trades.length ? (s.totalProfit / daysCount) : 0;
+  avgDailyEl.textContent = avgDaily.toFixed(2) + "%";
+  maxProfitEl.textContent = (data.trades.length ? Math.max(...data.trades.map(t=>t.profit)) : 0).toFixed(2);
+
+  // toGoal percent
+  const toGoalPct = data.targetProfit ? Math.min(((s.balance - data.initialDeposit) / (data.initialDeposit * data.targetProfit/100)) * 100, 100) : 0;
+  const toGoalPctSafe = isFinite(toGoalPct) ? toGoalPct : 0;
+  $("toGoalPercent").textContent = toGoalPctSafe.toFixed(1) + "%";
+
+  saveData();
+}
+
+/* Add trade */
+addTradeBtn.addEventListener("click", ()=>{
+  const date = tradeDateIn.value || new Date().toISOString().split("T")[0];
+  const entry = toNum(tradeEntryIn.value);
+  const profit = toNum(tradeProfitIn.value);
+  if(!date || isNaN(entry) || isNaN(profit)) return alert("Заполните поля сделки корректно");
+  const id = "t_" + Date.now() + "_" + Math.round(Math.random()*10000);
+  data.trades.push({ id, date, entry, profit });
+  tradeEntryIn.value = "";
+  tradeProfitIn.value = "";
+  saveData();
+  refreshAll();
+});
+
+/* bulk fill */
+bulkFillBtn.addEventListener("click", ()=> tradeDateIn.value = new Date().toISOString().split("T")[0]);
+
+/* Set goal */
+setGoalBtn.addEventListener("click", ()=>{
+  data.initialDeposit = toNum(initialDepositInput.value);
+  data.targetProfit = toNum(targetProfitInput.value);
+  data.targetDays = toNum(targetDaysInput.value);
+  data.startDate = new Date().toISOString().split("T")[0];
+  data.dailyTargetPercent = toNum(dailyTargetPercentInput.value);
+  saveData();
+  refreshAll();
+  alert("Цель сохранена");
+});
+
+/* Clear trades */
+clearTradesBtn.addEventListener("click", ()=>{
+  if(!confirm("Очистить все сделки?")) return;
+  data.trades = [];
+  saveData();
+  refreshAll();
+});
+
+/* Calculator */
+calcBtn.addEventListener("click", ()=>{
+  const init = toNum(calcInitial.value);
+  const pct = toNum(calcPercent.value) / 100;
+  const days = parseInt(calcDays.value) || 0;
+  if(days <= 0) return alert("Введите количество дней > 0");
+  let balance = init;
+  let rows = "";
+  for(let i=1;i<=days;i++){
+    const profit = balance * pct;
+    const nb = balance + profit;
+    rows += `<tr><td>${i}</td><td style="text-align:right">$${balance.toFixed(2)}</td><td style="text-align:right">$${profit.toFixed(2)}</td><td style="text-align:right">$${nb.toFixed(2)}</td></tr>`;
+    balance = nb;
+  }
+  calcTable.innerHTML = rows;
+  finalAmountEl.textContent = "$" + balance.toFixed(2);
+  netProfitEl.textContent = "$" + (balance - init).toFixed(2);
+  multiplierEl.textContent = (balance / init).toFixed(2) + "x";
+  calcResult.style.display = "block";
+});
+
+/* Export JSON */
+exportBtn.addEventListener("click", ()=>{
+  const out = { ...data, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(out, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `crypto-tracker-backup-${new Date().toISOString().split("T")[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+/* Import JSON */
+importBtn.addEventListener("click", ()=> importFile.click());
+importFile.addEventListener("change", (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if(typeof parsed.initialDeposit !== "number" || !Array.isArray(parsed.trades)) throw new Error("invalid");
+      if(!confirm("Импорт заменит текущие данные. Продолжить?")) { importFile.value = ""; return; }
+      // normalize
+      parsed.trades = parsed.trades.map((t,i)=>({
+        id: t.id || ("t_" + Date.now() + "_" + i),
+        date: t.date || new Date().toISOString().split("T")[0],
+        entry: toNum(t.entry),
+        profit: toNum(t.profit)
+      }));
+      data = {...data, ...parsed};
+      saveData();
+      refreshAll();
+      alert("Импорт выполнен");
+    } catch(err){
+      alert("Ошибка импорта: неверный файл");
+    } finally {
+      importFile.value = "";
+    }
+  };
+  r.readAsText(f);
+});
+
+/* Reset (with backup export) */
+resetBtn.addEventListener("click", ()=>{
+  if(!confirm("Сбросить все данные? Рекомендуется экспортировать.")) return;
+  // create file backup automatically
+  const backup = { ...data, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `crypto-tracker-autobackup-${new Date().toISOString().split("T")[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(BACKUP_KEY);
+  setTimeout(()=> location.reload(), 300);
+});
+
+/* Theme toggle */
+toggleClassic.addEventListener("change", ()=>{
+  data.theme = toggleClassic.checked ? "classic" : "pro";
+  applyTheme();
+  saveData();
+});
+function applyTheme(){
+  if(data.theme === "classic"){ document.body.classList.add("classic-theme"); toggleClassic.checked = true; }
+  else { document.body.classList.remove("classic-theme"); toggleClassic.checked = false; }
+}
+
+/* Init */
+function init(){
+  loadData();
+  // fill inputs
+  initialDepositInput.value = data.initialDeposit;
+  targetProfitInput.value = data.targetProfit;
+  targetDaysInput.value = data.targetDays;
+  dailyTargetPercentInput.value = data.dailyTargetPercent;
+  tradeDateIn.value = new Date().toISOString().split("T")[0];
+  toggleClassic.checked = data.theme === "classic";
+  applyTheme();
+  refreshAll();
+}
+
+/* Start */
+init();
+
+</script>
 </body>
 </html>
